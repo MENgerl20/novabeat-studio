@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaBeat Studio</title>
+    <!-- Google Fonts for elite studio typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+    <div class="app-container">
+        <!-- 1. CUSTOM TOP TITLE BAR (Frameless Window) -->
+        <header class="app-titlebar" id="titlebar-drag">
+            <div class="brand-section">
+                <div class="logo-icon-glow">
+                    <i data-lucide="music-4"></i>
+                </div>
+                <span class="brand-text">NovaBeat <span class="accent-glow">Studio</span></span>
+                <span class="version-tag">DAW v1.0.0</span>
+            </div>
+            
+            <div class="transport-center-quick">
+                <button class="transport-btn" id="btn-quick-play" title="Play/Pause"><i data-lucide="play"></i></button>
+                <div class="bpm-badge" id="bpm-badge-val">120 BPM</div>
+            </div>
+
+            <div class="window-controls">
+                <button class="win-btn" onclick="pywebview.api.minimize()" title="Minimize"><i data-lucide="minus"></i></button>
+                <button class="win-btn" onclick="pywebview.api.toggle_maximize()" title="Maximize"><i data-lucide="square"></i></button>
+                <button class="win-btn win-close" onclick="pywebview.api.destroy()" title="Close"><i data-lucide="x"></i></button>
+            </div>
+        </header>
+
+        <!-- 2. STUDIO TOP BAR (Control Deck) -->
+        <section class="control-deck">
+            <!-- File management -->
+            <div class="control-group file-operations">
+                <button class="deck-btn" id="btn-load-project" title="Open Project File"><i data-lucide="folder-open"></i> <span>Open</span></button>
+                <button class="deck-btn" id="btn-save-project" title="Save Project File"><i data-lucide="save"></i> <span>Save</span></button>
+                <button class="deck-btn btn-accent-glow" id="btn-clear-sequencer" title="Reset Grid"><i data-lucide="rotate-ccw"></i> <span>Clear</span></button>
+            </div>
+
+            <!-- Playback controls -->
+            <div class="control-group playback-controls">
+                <button class="deck-btn-large" id="btn-play" title="Start Playback"><i data-lucide="play"></i></button>
+                <button class="deck-btn-large" id="btn-stop" title="Stop Playback"><i data-lucide="square"></i></button>
+                <button class="deck-btn-large" id="btn-metronome" title="Toggle Metronome"><i data-lucide="music"></i></button>
+            </div>
+
+            <!-- Tempo parameters -->
+            <div class="control-group tempo-parameters">
+                <div class="parameter-label">
+                    <span>TEMPO / BPM</span>
+                    <span class="param-value" id="label-bpm">120</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="slider-bpm" min="60" max="200" value="120" class="deck-slider">
+                </div>
+            </div>
+
+            <!-- Master Volume -->
+            <div class="control-group master-fader">
+                <div class="parameter-label">
+                    <span>MASTER VOL</span>
+                    <span class="param-value" id="label-master-vol">80%</span>
+                </div>
+                <div class="slider-wrapper">
+                    <i data-lucide="volume-2" class="fader-icon"></i>
+                    <input type="range" id="slider-master-vol" min="0" max="100" value="80" class="deck-slider">
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. WORKSPACE CONTAINER (Sequencer, Mixer, Synthesizer) -->
+        <main class="studio-workspace">
+            <!-- LEFT PANEL: Step Sequencer -->
+            <section class="workspace-section sequencer-panel">
+                <div class="section-header">
+                    <h2>Step Sequencer <span class="subtitle">Pattern 1 (16 Steps)</span></h2>
+                </div>
+                
+                <!-- PLAYHEAD BEAT PROGRESS BAR -->
+                <div class="playhead-track">
+                    <div class="playhead-spacer"></div>
+                    <div class="playhead-grid-dots" id="playhead-progress-dots">
+                        <!-- Generates 16 step dots via JS -->
+                    </div>
+                </div>
+
+                <div class="sequencer-channels-container" id="channels-list">
+                    <!-- Channels (Kick, Snare, HiHat, Clap) will be rendered dynamically -->
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: Synthesizer Settings & Waveform Visualizer -->
+            <aside class="workspace-section console-panel">
+                <!-- 3A. VISUALIZER PANEL -->
+                <div class="console-box visualizer-box">
+                    <div class="section-header">
+                        <h2>Master Output Waveform</h2>
+                    </div>
+                    <div class="canvas-container">
+                        <canvas id="visualizer-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3B. AUDIO ENGINE SYNTH TWEAKER -->
+                <div class="console-box synth-tweaker-box">
+                    <div class="section-header">
+                        <h2>AetherSynth Engine <span class="subtitle">Custom Synthesizer Controls</span></h2>
+                    </div>
+                    <div class="tweaker-body">
+                        <div class="synth-param-row">
+                            <label>Synth Waveform</label>
+                            <div class="synth-select-wrapper">
+                                <select id="synth-wave-type" class="synth-select">
+                                    <option value="sine">Pure Sine Wave</option>
+                                    <option value="triangle" selected>Soft Triangle</option>
+                                    <option value="square">Retro Square</option>
+                                    <option value="sawtooth">Aggressive Sawtooth</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="synth-param-row">
+                            <div class="parameter-label">
+                                <span>Synth Release Decay</span>
+                                <span class="param-value" id="label-synth-decay">0.3s</span>
+                            </div>
+                            <input type="range" id="slider-synth-decay" min="5" max="100" value="30" class="deck-slider">
+                        </div>
+
+                        <div class="synth-param-row">
+                            <div class="parameter-label">
+                                <span>Delay Effect feedback</span>
+                                <span class="param-value" id="label-delay-feedback">30%</span>
+                            </div>
+                            <input type="range" id="slider-delay-feedback" min="0" max="90" value="30" class="deck-slider">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 4. BOTTOM STATUS BAR -->
+        <footer class="studio-status-bar">
+            <div class="status-left">
+                <div class="status-item status-indicator">
+                    <span class="led-indicator" id="status-led"></span>
+                    <span id="status-message">Engine ready.</span>
+                </div>
+            </div>
+            
+            <div class="status-center">
+                NovaBeat Studio DAW • Pure Web Audio Synthesis
+            </div>
+
+            <div class="status-right">
+                <div class="status-item">Engine: Web Audio API</div>
+                <div class="status-item brand-tag">NovaBeat RC 1.0.0</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Dialog Overlay -->
+    <div class="dialog-overlay hidden" id="dialog-overlay-wrapper">
+        <div class="dialog-box">
+            <div class="dialog-header">
+                <h3 id="dialog-title-text">Confirm Action</h3>
+                <button class="dialog-close-btn" id="btn-dialog-close" title="Close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="dialog-body">
+                <p id="dialog-body-desc">Are you sure you want to proceed?</p>
+                <input type="text" class="dialog-input hidden" id="dialog-text-input" placeholder="Type here...">
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" id="btn-dialog-cancel">Cancel</button>
+                <button class="btn btn-primary" id="btn-dialog-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- SCRIPT CONNECTIONS -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
