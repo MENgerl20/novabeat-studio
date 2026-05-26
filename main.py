@@ -6,6 +6,7 @@ import webview
 class NovaBeatAPI:
     def __init__(self):
         self._window = None
+        self._is_maximized = False
 
     def set_window(self, window):
         self._window = window
@@ -16,10 +17,16 @@ class NovaBeatAPI:
 
     def toggle_maximize(self):
         if self._window:
-            if self._window.maximized:
+            if self._is_maximized:
                 self._window.restore()
+                self._is_maximized = False
             else:
                 self._window.maximize()
+                self._is_maximized = True
+
+    def toggle_fullscreen(self):
+        if self._window:
+            self._window.toggle_fullscreen()
 
     def destroy(self):
         if self._window:

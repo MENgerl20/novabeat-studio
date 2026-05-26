@@ -6,10 +6,14 @@ const audio = new AudioEngine();
 
 // Channels database state
 const channels = [
-    { id: 'kick', name: 'Kick Drum', colorClass: 'kick-text', accentColor: 'var(--accent-kick)', steps: Array(16).fill(false), pitch: 1.0, decay: 1.0, volume: 80, pan: 0.0, muted: false, soloed: false },
-    { id: 'snare', name: 'Snare Snap', colorClass: 'snare-text', accentColor: 'var(--accent-snare)', steps: Array(16).fill(false), pitch: 1.0, decay: 1.0, volume: 70, pan: 0.0, muted: false, soloed: false },
-    { id: 'hat', name: 'Hi-Hat Crisp', colorClass: 'hat-text', accentColor: 'var(--accent-hat)', steps: Array(16).fill(false), pitch: 1.0, decay: 1.0, volume: 60, pan: 0.0, muted: false, soloed: false },
-    { id: 'clap', name: 'Clap Reverb', colorClass: 'clap-text', accentColor: 'var(--accent-clap)', steps: Array(16).fill(false), pitch: 1.0, decay: 1.0, volume: 70, pan: 0.0, muted: false, soloed: false }
+    { id: 'kick', name: 'Kick Drum', colorClass: 'kick-text', accentColor: 'var(--accent-kick)', steps: Array(32).fill(false), pitch: 1.0, decay: 1.0, volume: 80, pan: 0.0, muted: false, soloed: false },
+    { id: 'snare', name: 'Snare Snap', colorClass: 'snare-text', accentColor: 'var(--accent-snare)', steps: Array(32).fill(false), pitch: 1.0, decay: 1.0, volume: 70, pan: 0.0, muted: false, soloed: false },
+    { id: 'hat', name: 'Hi-Hat Crisp', colorClass: 'hat-text', accentColor: 'var(--accent-hat)', steps: Array(32).fill(false), pitch: 1.0, decay: 1.0, volume: 60, pan: 0.0, muted: false, soloed: false },
+    { id: 'clap', name: 'Clap Reverb', colorClass: 'clap-text', accentColor: 'var(--accent-clap)', steps: Array(32).fill(false), pitch: 1.0, decay: 1.0, volume: 70, pan: 0.0, muted: false, soloed: false },
+    { id: 'tom', name: 'Metal Tom', colorClass: 'tom-text', accentColor: 'var(--accent-tom)', steps: Array(32).fill(false), pitch: 1.0, decay: 1.0, volume: 70, pan: 0.0, muted: false, soloed: false },
+    { id: 'ride', name: 'Metal Ride', colorClass: 'ride-text', accentColor: 'var(--accent-ride)', steps: Array(32).fill(false), pitch: 1.0, decay: 1.0, volume: 60, pan: 0.0, muted: false, soloed: false },
+    { id: 'cowbell', name: 'Metal Bell', colorClass: 'cowbell-text', accentColor: 'var(--accent-cowbell)', steps: Array(32).fill(false), pitch: 1.0, decay: 1.0, volume: 70, pan: 0.0, muted: false, soloed: false },
+    { id: 'subbass', name: 'Acid Riff', colorClass: 'subbass-text', accentColor: 'var(--accent-subbass)', steps: Array(32).fill(false), pitch: 1.0, decay: 1.0, volume: 70, pan: 0.0, muted: false, soloed: false }
 ];
 
 // Synth musical keyboard note layout (C major scale frequencies)
@@ -35,11 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
     updateStatus("NovaBeat Audio engine connected.");
 });
 
-// Render 16 step timeline beads above sequencer grid
+// Render 32 step timeline beads above sequencer grid
 function initTimeline() {
     const progressContainer = document.getElementById('playhead-progress-dots');
     progressContainer.innerHTML = '';
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 32; i++) {
         const dot = document.createElement('div');
         dot.className = 'playhead-dot';
         dot.id = `playhead-dot-${i}`;
@@ -87,13 +91,17 @@ function renderChannelGrid() {
         const grid = document.createElement('div');
         grid.className = 'steps-grid';
         
-        for (let s = 0; s < 16; s++) {
+        for (let s = 0; s < 32; s++) {
             const wrapper = document.createElement('div');
             wrapper.className = 'step-pad-wrapper';
             
             const pad = document.createElement('div');
             pad.className = 'step-pad';
             pad.id = `pad-${ch.id}-${s}`;
+            
+            if (ch.steps[s]) {
+                pad.classList.add('active');
+            }
             
             pad.addEventListener('click', () => {
                 ch.steps[s] = !ch.steps[s];
@@ -354,6 +362,14 @@ function triggerChannelSound(channelId, time) {
         audio.playHat(time, ch.pitch, ch.decay);
     } else if (channelId === 'clap') {
         audio.playClap(time, ch.pitch, ch.decay);
+    } else if (channelId === 'tom') {
+        audio.playTom(time, ch.pitch, ch.decay);
+    } else if (channelId === 'ride') {
+        audio.playRide(time, ch.pitch, ch.decay);
+    } else if (channelId === 'cowbell') {
+        audio.playCowbell(time, ch.pitch, ch.decay);
+    } else if (channelId === 'subbass') {
+        audio.playSubbass(time, ch.pitch, ch.decay);
     }
 }
 
@@ -421,7 +437,11 @@ function applyProjectData(data) {
         data.channels.forEach(loadedCh => {
             const ch = channels.find(c => c.id === loadedCh.id);
             if (ch) {
-                ch.steps = loadedCh.steps;
+                if (loadedCh.steps.length < 32) {
+                    ch.steps = loadedCh.steps.concat(Array(32 - loadedCh.steps.length).fill(false));
+                } else {
+                    ch.steps = loadedCh.steps.slice(0, 32);
+                }
                 ch.pitch = loadedCh.pitch;
                 ch.decay = loadedCh.decay;
                 ch.volume = loadedCh.volume;

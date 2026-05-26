@@ -37,14 +37,22 @@ export class AudioEngine {
             kick: 0.8,
             snare: 0.7,
             hat: 0.6,
-            clap: 0.7
+            clap: 0.7,
+            tom: 0.7,
+            ride: 0.6,
+            cowbell: 0.7,
+            subbass: 0.7
         };
         
         this.channelMutes = {
             kick: false,
             snare: false,
             hat: false,
-            clap: false
+            clap: false,
+            tom: false,
+            ride: false,
+            cowbell: false,
+            subbass: false
         };
         
         // Track visualizer callbacks for UI channels
@@ -104,7 +112,7 @@ export class AudioEngine {
         
         this.nextNoteTime += secondsPer16thNote;
         
-        this.current16thNote = (this.current16thNote + 1) % 16;
+        this.current16thNote = (this.current16thNote + 1) % 32;
     }
 
     scheduleNote(step, time) {
@@ -306,6 +314,148 @@ export class AudioEngine {
         
         osc.start(time);
         osc.stop(time + this.synthDecay);
+    }
+
+    // 5. TOM: procedural synthetic tom-tom drum with a metallic pitch sweep
+    playTom(time, pitchScale = 1.0, decayScale = 1.0) {
+        if (this.channelMutes.tom) return;
+        this.triggerLevelGlow('tom', 0.85);
+
+        const osc = this.ctx.createOscillator();
+        const gainNode = this.ctx.createGain();
+        
+        osc.connect(gainNode);
+        gainNode.connect(this.masterGain);
+        
+        osc.type = 'triangle';
+        
+        const startHz = 160 * pitchScale;
+        const endHz = 70;
+        const decay = 0.18 * decayScale;
+        
+        osc.frequency.setValueAtTime(startHz, time);
+        osc.frequency.exponentialRampToValueAtTime(endHz, time + decay);
+        
+        // Add metallic ring
+        const ding = this.ctx.createOscillator();
+        const dingGain = this.ctx.createGain();
+        ding.connect(dingGain);
+        dingGain.connect(this.masterGain);
+        
+        ding.type = 'sine';
+        ding.frequency.setValueAtTime(450 * pitchScale, time);
+        dingGain.gain.setValueAtTime(this.channelGains.tom * 0.15, time);
+        dingGain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+        
+        ding.start(time);
+        ding.stop(time + 0.05);
+        
+        gainNode.gain.setValueAtTime(this.channelGains.tom * 0.75, time);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, time + decay);
+        
+        osc.start(time);
+        osc.stop(time + decay);
+    }
+
+    // 6. RIDE: metallic cymbal bell using multiple oscillators (FM Synthesis)
+    playRide(time, pitchScale = 1.0, decayScale = 1.0) {
+        if (this.channelMutes.ride) return;
+        this.triggerLevelGlow('ride', 0.8);
+        
+        const freqs = [350, 485, 620, 715, 890, 1050];
+        const mainGain = this.ctx.createGain();
+        mainGain.connect(this.masterGain);
+        
+        const rideDecay = 0.8 * decayScale;
+        mainGain.gain.setValueAtTime(this.channelGains.ride * 0.45, time);
+        mainGain.gain.exponentialRampToValueAtTime(0.001, time + rideDecay);
+        
+        const bandpass = this.ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.setValueAtTime(5000 * pitchScale, time);
+        bandpass.Q.setValueAtTime(1.5, time);
+        bandpass.connect(mainGain);
+        
+        freqs.forEach(f => {
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f * pitchScale, time);
+            
+            const oscGain = this.ctx.createGain();
+            oscGain.gain.setValueAtTime(0.2, time);
+            
+            osc.connect(oscGain);
+            oscGain.connect(bandpass);
+            
+            osc.start(time);
+            osc.stop(time + rideDecay);
+        });
+    }
+
+    // 7. COWBELL: two square waves at 540Hz/800Hz with bandpass filter
+    playCowbell(time, pitchScale = 1.0, decayScale = 1.0) {
+        if (this.channelMutes.cowbell) return;
+        this.triggerLevelGlow('cowbell', 0.9);
+        
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        
+        const gainNode = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+        
+        osc1.type = 'square';
+        osc2.type = 'square';
+        
+        osc1.frequency.setValueAtTime(540 * pitchScale, time);
+        osc2.frequency.setValueAtTime(800 * pitchScale, time);
+        
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1000 * pitchScale, time);
+        filter.Q.setValueAtTime(2.0, time);
+        
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(this.masterGain);
+        
+        const cowbellDecay = 0.16 * decayScale;
+        gainNode.gain.setValueAtTime(this.channelGains.cowbell, time);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, time + cowbellDecay);
+        
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + cowbellDecay);
+        osc2.stop(time + cowbellDecay);
+    }
+
+    // 8. SUB-BASS / ACID RIFF: distorted sawtooth oscillator with sweeping filter
+    playSubbass(time, pitchScale = 1.0, decayScale = 1.0) {
+        if (this.channelMutes.subbass) return;
+        this.triggerLevelGlow('subbass', 0.95);
+        
+        const osc = this.ctx.createOscillator();
+        const gainNode = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+        
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(55 * pitchScale, time);
+        
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(300, time);
+        filter.frequency.exponentialRampToValueAtTime(1200 * pitchScale, time + 0.05);
+        filter.frequency.exponentialRampToValueAtTime(100, time + 0.3 * decayScale);
+        filter.Q.setValueAtTime(6.0, time);
+        
+        osc.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(this.masterGain);
+        
+        const subDecay = 0.35 * decayScale;
+        gainNode.gain.setValueAtTime(this.channelGains.subbass * 0.7, time);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, time + subDecay);
+        
+        osc.start(time);
+        osc.stop(time + subDecay);
     }
 
     // Metronome Click Node

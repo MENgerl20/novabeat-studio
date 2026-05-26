@@ -19,7 +19,7 @@
                     <i data-lucide="music-4"></i>
                 </div>
                 <span class="brand-text">NovaBeat <span class="accent-glow">Studio</span></span>
-                <span class="version-tag">DAW v1.0.0</span>
+                <span class="version-tag">DAW v1.0.3</span>
             </div>
             
             <div class="transport-center-quick">
@@ -29,7 +29,8 @@
 
             <div class="window-controls">
                 <button class="win-btn" onclick="pywebview.api.minimize()" title="Minimize"><i data-lucide="minus"></i></button>
-                <button class="win-btn" onclick="pywebview.api.toggle_maximize()" title="Maximize"><i data-lucide="square"></i></button>
+                <button class="win-btn" onclick="pywebview.api.toggle_maximize()" title="Maximize / Restore"><i data-lucide="square"></i></button>
+                <button class="win-btn" onclick="pywebview.api.toggle_fullscreen()" title="Toggle Fullscreen"><i data-lucide="maximize-2"></i></button>
                 <button class="win-btn win-close" onclick="pywebview.api.destroy()" title="Close"><i data-lucide="x"></i></button>
             </div>
         </header>
@@ -79,7 +80,7 @@
             <!-- LEFT PANEL: Step Sequencer -->
             <section class="workspace-section sequencer-panel">
                 <div class="section-header">
-                    <h2>Step Sequencer <span class="subtitle">Pattern 1 (16 Steps)</span></h2>
+                    <h2>Step Sequencer <span class="subtitle">Pattern 1 (32 Steps)</span></h2>
                 </div>
                 
                 <!-- PLAYHEAD BEAT PROGRESS BAR -->
@@ -160,7 +161,7 @@
 
             <div class="status-right">
                 <div class="status-item">Engine: Web Audio API</div>
-                <div class="status-item brand-tag">NovaBeat RC 1.0.0</div>
+                <div class="status-item brand-tag">NovaBeat RC 1.0.3</div>
             </div>
         </footer>
     </div>
