@@ -311,6 +311,30 @@ function bindTransportControls() {
             updateStatus("Open cancelled.");
         }
     });
+
+    // Presets modal open
+    document.getElementById('btn-presets').addEventListener('click', () => {
+        document.getElementById('presets-overlay-wrapper').classList.remove('hidden');
+    });
+    
+    // Presets modal close
+    document.getElementById('btn-presets-close').addEventListener('click', () => {
+        document.getElementById('presets-overlay-wrapper').classList.add('hidden');
+    });
+    document.getElementById('btn-presets-cancel').addEventListener('click', () => {
+        document.getElementById('presets-overlay-wrapper').classList.add('hidden');
+    });
+    
+    // Preset cards choice handlers
+    document.getElementById('preset-chill').addEventListener('click', () => {
+        applyPreset('chill');
+    });
+    document.getElementById('preset-bass').addEventListener('click', () => {
+        applyPreset('bass');
+    });
+    document.getElementById('preset-metal').addEventListener('click', () => {
+        applyPreset('metal');
+    });
 }
 
 function togglePlayback() {
@@ -650,4 +674,130 @@ function showStatusLED(isOn) {
     } else {
         led.classList.remove('off');
     }
+}
+
+// Global Presets Database
+const presets = {
+    chill: {
+        name: "Chill Ambient Glow",
+        bpm: 90,
+        masterVolume: 75,
+        synthWaveform: "triangle",
+        synthDecay: 0.45,
+        delayFeedback: 0.50,
+        channels: {
+            kick: [0, 10, 16, 26],
+            snare: [8, 24],
+            hat: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30],
+            clap: [12, 28],
+            tom: [30],
+            ride: [],
+            cowbell: [],
+            subbass: [0, 4, 8, 12, 16, 20, 24, 28]
+        }
+    },
+    bass: {
+        name: "Heavy Bass Destroyer",
+        bpm: 130,
+        masterVolume: 85,
+        synthWaveform: "sine",
+        synthDecay: 0.20,
+        delayFeedback: 0.20,
+        channels: {
+            kick: [0, 4, 8, 12, 16, 20, 24, 28],
+            snare: [8, 24],
+            hat: [2, 6, 10, 14, 18, 22, 26, 30],
+            clap: [4, 12, 20, 28],
+            tom: [],
+            ride: [0, 8, 16, 24],
+            cowbell: [6, 14, 22, 30],
+            subbass: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+        }
+    },
+    metal: {
+        name: "Cyber Metal Riff",
+        bpm: 150,
+        masterVolume: 80,
+        synthWaveform: "sawtooth",
+        synthDecay: 0.30,
+        delayFeedback: 0.40,
+        channels: {
+            kick: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30],
+            snare: [4, 12, 20, 28],
+            hat: [],
+            clap: [],
+            tom: [14, 15, 30, 31],
+            ride: [0, 2, 6, 8, 10, 14, 16, 18, 22, 24, 26, 30],
+            cowbell: [0, 16],
+            subbass: [0, 3, 6, 8, 11, 14, 16, 19, 22, 24, 27, 30]
+        }
+    }
+};
+
+// Apply factory presets to active workspace parameters
+function applyPreset(presetKey) {
+    const p = presets[presetKey];
+    if (!p) return;
+    
+    // Set BPM
+    audio.bpm = p.bpm;
+    document.getElementById('slider-bpm').value = p.bpm;
+    document.getElementById('label-bpm').textContent = p.bpm;
+    document.getElementById('bpm-badge-val').textContent = `${p.bpm} BPM`;
+    
+    // Set Master Volume
+    audio.setMasterVolume(p.masterVolume);
+    document.getElementById('slider-master-vol').value = p.masterVolume;
+    document.getElementById('label-master-vol').textContent = `${p.masterVolume}%`;
+    
+    // Set Synthesizer Waveform
+    audio.synthWaveform = p.synthWaveform;
+    document.getElementById('synth-wave-type').value = p.synthWaveform;
+    
+    // Set Synthesizer Decay
+    audio.synthDecay = p.synthDecay;
+    document.getElementById('slider-synth-decay').value = parseInt(p.synthDecay * 100);
+    document.getElementById('label-synth-decay').textContent = `${p.synthDecay}s`;
+    
+    // Set Delay Feedback
+    audio.delayFeedback = p.delayFeedback;
+    document.getElementById('slider-delay-feedback').value = parseInt(p.delayFeedback * 100);
+    document.getElementById('label-delay-feedback').textContent = `${parseInt(p.delayFeedback * 100)}%`;
+    
+    // Set Steps Grid
+    channels.forEach(ch => {
+        ch.steps.fill(false);
+        const stepsToSet = p.channels[ch.id] || [];
+        stepsToSet.forEach(stepIdx => {
+            if (stepIdx >= 0 && stepIdx < 32) {
+                ch.steps[stepIdx] = true;
+            }
+        });
+        
+        // Reset local adjustments to defaults for nice clean load
+        ch.pitch = 1.0;
+        ch.decay = 1.0;
+        ch.volume = ch.id === 'kick' ? 80 : (ch.id === 'snare' ? 70 : 60);
+        
+        const pitchEl = document.getElementById(`pitch-${ch.id}`);
+        if (pitchEl) pitchEl.value = 10;
+        
+        const decayEl = document.getElementById(`decay-${ch.id}`);
+        if (decayEl) decayEl.value = 10;
+        
+        const volEl = document.getElementById(`vol-${ch.id}`);
+        if (volEl) volEl.value = ch.volume;
+        
+        audio.channelGains[ch.id] = ch.volume / 100;
+    });
+    
+    // Re-render UI grids to show loaded step pads
+    renderChannelGrid();
+    
+    // Update Status
+    updateStatus(`Preset loaded: ${p.name}`);
+    toasts.success("Preset Loaded", `Applied "${p.name}" settings.`);
+    
+    // Close Presets Modal
+    document.getElementById('presets-overlay-wrapper').classList.add('hidden');
 }

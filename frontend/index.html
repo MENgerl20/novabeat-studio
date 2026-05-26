@@ -19,7 +19,7 @@
                     <i data-lucide="music-4"></i>
                 </div>
                 <span class="brand-text">NovaBeat <span class="accent-glow">Studio</span></span>
-                <span class="version-tag">DAW v1.0.3</span>
+                <span class="version-tag">DAW v1.1.0</span>
             </div>
             
             <div class="transport-center-quick">
@@ -41,6 +41,7 @@
             <div class="control-group file-operations">
                 <button class="deck-btn" id="btn-load-project" title="Open Project File"><i data-lucide="folder-open"></i> <span>Open</span></button>
                 <button class="deck-btn" id="btn-save-project" title="Save Project File"><i data-lucide="save"></i> <span>Save</span></button>
+                <button class="deck-btn btn-accent-glow" id="btn-presets" title="Load Preset Beats"><i data-lucide="library"></i> <span>Presets</span></button>
                 <button class="deck-btn btn-accent-glow" id="btn-clear-sequencer" title="Reset Grid"><i data-lucide="rotate-ccw"></i> <span>Clear</span></button>
             </div>
 
@@ -161,7 +162,7 @@
 
             <div class="status-right">
                 <div class="status-item">Engine: Web Audio API</div>
-                <div class="status-item brand-tag">NovaBeat RC 1.0.3</div>
+                <div class="status-item brand-tag">NovaBeat v1.1.0</div>
             </div>
         </footer>
     </div>
@@ -180,6 +181,37 @@
             <div class="dialog-footer">
                 <button class="btn btn-secondary" id="btn-dialog-cancel">Cancel</button>
                 <button class="btn btn-primary" id="btn-dialog-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Presets Overlay Modal -->
+    <div class="dialog-overlay hidden" id="presets-overlay-wrapper">
+        <div class="dialog-box" style="width: 420px;">
+            <div class="dialog-header">
+                <h3>Select Factory Preset</h3>
+                <button class="dialog-close-btn" id="btn-presets-close" title="Close"><i data-lucide="x"></i></button>
+            </div>
+            <div class="dialog-body">
+                <p style="margin-bottom: 8px;">Choose a pre-configured electronic groove or heavy metal riff to load into the DAW sequencer:</p>
+                <div class="presets-list" style="display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Preset Cards -->
+                    <div class="preset-card" id="preset-chill" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                        <div style="font-weight:600; color:var(--accent-clap); font-size:12px; margin-bottom:2px;"><i data-lucide="wind" style="width:12px; height:12px; vertical-align:middle; margin-right:4px;"></i> 1. Chill Ambient Glow (Спокойный)</div>
+                        <div style="font-size:10px; color:var(--text-secondary);">Relaxing 90 BPM slow groove. Incorporates soft triangle chords, high-crisp hi-hat lines, rhythmic handclaps, and deep cozy sub-bass waves.</div>
+                    </div>
+                    <div class="preset-card" id="preset-bass" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                        <div style="font-weight:600; color:var(--accent-kick); font-size:12px; margin-bottom:2px;"><i data-lucide="flame" style="width:12px; height:12px; vertical-align:middle; margin-right:4px;"></i> 2. Heavy Bass Destroyer (Громкие басы)</div>
+                        <div style="font-size:10px; color:var(--text-secondary);">Thumping 130 BPM club industrial beat. Massive booming kicks, heavy snare backbeats, ringing metallic cowbells, and deep distorted acid bass sweeps.</div>
+                    </div>
+                    <div class="preset-card" id="preset-metal" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s;">
+                        <div style="font-weight:600; color:var(--accent-snare); font-size:12px; margin-bottom:2px;"><i data-lucide="swords" style="width:12px; height:12px; vertical-align:middle; margin-right:4px;"></i> 3. Cyber Metal Riff (Метал-Рок)</div>
+                        <div style="font-size:10px; color:var(--text-secondary);">Aggressive 150 BPM heavy rock pattern. Rapid double-bass kicks, sharp snare cracks, ringing ride cymbals, fast tom fills, and rolling distorted acid guitar feedback riffs.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="dialog-footer">
+                <button class="btn btn-secondary" id="btn-presets-cancel" style="width: 100%;">Close Menu</button>
             </div>
         </div>
     </div>

@@ -982,3 +982,15 @@ body {
 .hidden {
     display: none !important;
 }
+
+/* Preset Cards hover effect */
+.preset-card {
+    transition: all 0.2s ease;
+}
+
+.preset-card:hover {
+    background: rgba(255, 255, 255, 0.07) !important;
+    border-color: var(--accent-glow) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(157, 78, 221, 0.15);
+}
